@@ -1,0 +1,80 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  html,body{margin:0;background:#15161a;color:#e8e8ea;font-family:system-ui,sans-serif}
+  #map{height:46vh;width:100%}
+  .wrap{padding:14px}
+  h1{font-size:18px;margin:4px 0 2px}
+  .sub{color:#9a9aa2;font-size:13px;margin-bottom:12px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tile{background:#20222a;border-radius:12px;padding:12px}
+  .tile .k{color:#9a9aa2;font-size:12px}
+  .tile .v{font-size:22px;font-weight:600;margin-top:2px}
+  .warn{color:#ff8a6a}
+  .legend{position:absolute;z-index:500;bottom:8px;left:8px;background:rgba(20,21,26,.85);
+    padding:6px 10px;border-radius:8px;font-size:11px}
+  .bar{height:8px;width:120px;border-radius:4px;margin-top:3px;
+    background:linear-gradient(90deg,#2b7cff,#20c060,#ffd000,#ff4d4d)}
+  .chartbox{height:170px;margin-top:16px}
+</style></head>
+<body>
+<div id="map"><div class="legend">Speed<div class="bar"></div><span style="color:#9a9aa2">slow → fast</span></div></div>
+<div class="wrap">
+  <h1 id="title">Trip</h1>
+  <div class="sub" id="when"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="chartbox"><canvas id="spd"></canvas></div>
+</div>
+<script>
+function speedColor(k,max){
+  var r=max>0?Math.min(k/max,1):0;
+  // blue -> green -> yellow -> red
+  var stops=[[43,124,255],[32,192,96],[255,208,0],[255,77,77]];
+  var seg=r*3, i=Math.floor(seg), f=seg-i; if(i>=3){i=2;f=1;}
+  var a=stops[i], b=stops[i+1];
+  return 'rgb('+Math.round(a[0]+(b[0]-a[0])*f)+','+Math.round(a[1]+(b[1]-a[1])*f)+','+Math.round(a[2]+(b[2]-a[2])*f)+')';
+}
+function fmtDur(s){var m=Math.floor(s/60),h=Math.floor(m/60);return h>0?h+'h '+(m%60)+'m':m+'m '+(s%60)+'s';}
+function render(trip){
+  var P=trip.points||[];
+  document.getElementById('when').textContent=new Date(trip.start).toLocaleString();
+  var tiles=[
+    ['Distance',trip.distanceKm.toFixed(2)+' km'],
+    ['Duration',fmtDur(trip.durationSec)],
+    ['Max speed',Math.round(trip.maxKmh)+' km/h'],
+    ['Avg (moving)',Math.round(trip.avgKmh)+' km/h'],
+    ['Reverses',String(trip.reverse)],
+    ['Warnings',(trip.warnings&&trip.warnings.length)? trip.warnings.length+' !':'0']
+  ];
+  document.getElementById('tiles').innerHTML=tiles.map(function(t){
+    var cls=(t[0]=='Warnings'&&trip.warnings&&trip.warnings.length)?' warn':'';
+    return '<div class="tile"><div class="k">'+t[0]+'</div><div class="v'+cls+'">'+t[1]+'</div></div>';
+  }).join('');
+
+  var map=L.map('map',{zoomControl:true});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OSM'}).addTo(map);
+  if(P.length<2){map.setView([0,0],2);return;}
+  var max=trip.maxKmh||1, latlngs=[];
+  for(var i=1;i<P.length;i++){
+    var a=[P[i-1][0],P[i-1][1]], b=[P[i][0],P[i][1]];
+    L.polyline([a,b],{color:speedColor(P[i][2],max),weight:5,opacity:.9}).addTo(map);
+    latlngs.push(a);
+  }
+  latlngs.push([P[P.length-1][0],P[P.length-1][1]]);
+  L.circleMarker(latlngs[0],{radius:7,color:'#fff',weight:2,fillColor:'#20c060',fillOpacity:1}).addTo(map).bindTooltip('Start');
+  L.circleMarker(latlngs[latlngs.length-1],{radius:7,color:'#fff',weight:2,fillColor:'#ff4d4d',fillOpacity:1}).addTo(map).bindTooltip('End');
+  map.fitBounds(L.latLngBounds(latlngs).pad(0.15));
+
+  var spd=P.map(function(p){return Math.round(p[2]);});
+  new Chart(document.getElementById('spd'),{type:'line',
+    data:{labels:spd.map(function(_,i){return i;}),
+      datasets:[{data:spd,borderColor:'#2b7cff',backgroundColor:'rgba(43,124,255,.12)',fill:true,borderWidth:2,pointRadius:0,tension:.3}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},title:{display:true,text:'Speed (km/h)',color:'#9a9aa2'}},
+      scales:{y:{beginAtZero:true,ticks:{color:'#9a9aa2'},grid:{color:'#2a2c34'}},
+        x:{display:false}}}});
+}
+</script></body></html>

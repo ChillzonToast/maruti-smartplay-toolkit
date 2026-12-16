@@ -1,0 +1,23 @@
+# Build
+**/build/
+.gradle/
+CarTrips/local.properties
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Captures / personal data — never commit
+*.dlt
+*.dltstream
+*_decoded.txt
+route*.html
+trips/
+drive*/
+captures/
+
+# OS
+.DS_Store
