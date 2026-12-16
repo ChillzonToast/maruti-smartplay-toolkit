@@ -29,9 +29,13 @@ A single foreground service reads the head unit's **DLT** log stream (TCP 3490) 
 
 ### Screenshots
 
-![Trip history](docs/screenshots/trip-history.jpg)
+<p>
+<img src="docs/screenshots/trip-history.jpg" width="31%" alt="Trip history" />
+<img src="docs/screenshots/route-map.jpg" width="31%" alt="Strava-style route map" />
+<img src="docs/screenshots/live-dashboard.jpg" width="31%" alt="Live dashboard" />
+</p>
 
-*Each drive auto-saved with distance, duration, and top speed. Tap a trip for the Strava-style route map and speed chart.*
+*Left: each drive auto-saved with distance, duration, top speed. Middle: Strava-style speed-gradient route map with a speed chart. Right: the live dashboard while driving (GPS coordinates shown are a placeholder).*
 
 ### Build
 
