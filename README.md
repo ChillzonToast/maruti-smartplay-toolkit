@@ -27,6 +27,12 @@ A single foreground service reads the head unit's **DLT** log stream (TCP 3490) 
 - **Auto-saved trips** — each drive is saved when the car powers off (the hotspot drops).
 - **Strava-style route map** — speed-gradient polyline on OpenStreetMap, built from the unit's **precise ECEF GPS** (the plain lat/lon in the log is only ~1 km; ECEF conversion recovers metre-level accuracy), plus a speed chart and trip stats.
 
+### Screenshots
+
+![Trip history](docs/screenshots/trip-history.jpg)
+
+*Each drive auto-saved with distance, duration, and top speed. Tap a trip for the Strava-style route map and speed chart.*
+
 ### Build
 
 Open `CarTrips/` in Android Studio and Run, or with a local Gradle + SDK:
